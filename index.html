@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gruppen-Mixer</title>
+<meta name="claude:search" content="Gruppen-Mixer für den Unterricht: Anzahl der Teilnehmenden eingeben, Gruppengröße von 2 bis 7 wählen und Nummern zufällig einteilen. Zufallsgenerator für Partner- und Gruppenarbeit.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10122b;--mute:#62678a;--blue:#5b4bff;--grad:linear-gradient(115deg,#5b4bff,#9b4dff 45%,#ff4f9a);--c0:#5b4bff;--c1:#ff4f7b;--c2:#ff9324;--c3:#00b894;--c4:#a24bff;--c5:#0099e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;background:#fff}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding:24px 16px;min-height:100vh;background:#fff}
+.aura{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.aura i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;opacity:.34;transition:background 1s;animation:drift 18s ease-in-out infinite alternate}
+.aura i:nth-child(1){background:radial-gradient(circle,#8f83ff,transparent 65%);top:-25vmax;left:-18vmax}
+.aura i:nth-child(2){background:radial-gradient(circle,#ff8fc0,transparent 65%);top:-18vmax;right:-22vmax;animation-delay:-6s}
+.aura i:nth-child(3){background:radial-gradient(circle,#62e6d8,transparent 65%);bottom:-28vmax;left:20vw;animation-delay:-11s}
+.brk .aura i:nth-child(1){background:radial-gradient(circle,#ffb36b,transparent 65%);opacity:.5}
+.brk .aura i:nth-child(3){background:radial-gradient(circle,#6fc8ff,transparent 65%);opacity:.55}
+@keyframes drift{to{transform:translate(8vw,7vh) scale(1.15)}}
+main{max-width:1040px;margin:auto;text-align:center}
+#groups,#pause,#pick{background:rgba(255,255,255,.62);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border:1px solid #fff;border-radius:40px;padding:34px 24px;box-shadow:0 30px 80px -30px rgba(70,55,160,.3),0 0 0 1px rgba(91,75,255,.07)}
+h1{font-family:Sora,sans-serif;font-size:clamp(2.3rem,7vw,4.4rem);font-weight:800;letter-spacing:-.05em;line-height:1.15;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:var(--mute);font-size:1.1rem;margin-top:6px}
+h2{font-size:1.05rem;font-weight:600;color:var(--mute);margin:26px 0 12px}
+.row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px}
+button{font:700 1.05rem "Plus Jakarta Sans",sans-serif;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.85);border:1px solid #e7e5f7;border-radius:99px;padding:13px 24px;box-shadow:0 8px 20px -14px rgba(50,35,140,.5);transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(91,75,255,.65)}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#sizes button[aria-pressed=true],#tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 14px 28px -14px var(--ink)}
+#tabs{display:inline-flex;padding:6px;gap:6px;margin-bottom:18px;background:rgba(255,255,255,.75);border:1px solid #fff;border-radius:99px;box-shadow:0 14px 34px -18px rgba(50,35,140,.45)}
+#tabs button{border:0;box-shadow:none}
+input{font:800 3.4rem Sora,sans-serif;color:var(--ink);width:170px;text-align:center;padding:8px;border:2px solid transparent;border-radius:30px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;box-shadow:0 18px 36px -20px rgba(91,75,255,.7);-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}
+.step{width:62px;height:62px;padding:0;font-size:1.9rem}
+#go,#start{background:var(--grad);border:0;color:#fff;box-shadow:0 18px 36px -14px rgba(155,77,255,.8)}
+#go{margin-top:28px;font-size:1.35rem;padding:18px 56px}
+#start{min-width:180px}
+#msg{min-height:1.5em;color:#c2244a;margin-top:8px}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:14px}
+.g{position:relative;overflow:hidden;border-radius:28px;padding:18px 12px 20px;background:#fff;background:linear-gradient(160deg,#fff 40%,color-mix(in srgb,var(--c) 16%,#fff));border:1px solid color-mix(in srgb,var(--c) 30%,#fff);box-shadow:0 20px 36px -24px var(--c);animation:in .6s cubic-bezier(.2,1.4,.4,1) both}
+.g::before{content:"";position:absolute;top:0;left:22%;right:22%;height:5px;border-radius:0 0 9px 9px;background:var(--c)}
+.g h3{font-size:.95rem;color:var(--mute);margin-bottom:12px}
+.n{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.n span{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font:800 1.6rem Sora,sans-serif;color:#fff;background:var(--c);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c) 70%);box-shadow:inset 0 2px 1px rgba(255,255,255,.55),0 10px 18px -8px var(--c)}
+@keyframes in{from{opacity:0;transform:translateY(26px) scale(.82)}}
+#ring{--p:1;width:min(440px,78vw);aspect-ratio:1;margin:18px auto 24px;border-radius:50%;position:relative;display:grid;place-items:center;filter:drop-shadow(0 22px 30px rgba(155,77,255,.3))}
+#ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#5b4bff,#ff4f9a calc(var(--p)*50%),#ffb03a calc(var(--p)*100%),rgba(91,75,255,.1) 0);-webkit-mask:radial-gradient(closest-side,transparent 87%,#000 88%);mask:radial-gradient(closest-side,transparent 87%,#000 88%)}
+#ring::after{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,rgba(255,255,255,.65));box-shadow:inset 0 0 40px rgba(91,75,255,.1)}
+#time{position:relative;z-index:1;font:700 clamp(3.4rem,16vw,6.6rem) Sora,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#full{display:flex;margin:0 0 12px auto;font-size:.9rem;padding:9px 18px}
+html:fullscreen,html:fullscreen body{background:#fff}
+body.big{height:100vh;min-height:0;overflow:hidden;padding:0}
+body.big main{position:absolute;left:50%;top:50%;width:1180px;max-width:none;transform:translate(-50%,-50%) scale(var(--fit,1))}
+body.big #full{position:fixed;top:12px;right:12px;margin:0;z-index:5}
+body.big #groups,body.big #pause{padding:18px 24px}
+body.big h2{margin:14px 0 8px}
+body.big #go{margin-top:14px;padding:13px 46px}
+body.big #out{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:6px}
+body.big .g{padding:12px}
+body.big #ring{width:390px;margin:10px auto 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.seg{margin:14px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#count{font-size:1.8rem;width:110px}
+label{font-weight:700}
+textarea{width:min(460px,100%);font:600 1.05rem "Plus Jakarta Sans",sans-serif;color:var(--ink);background:#fff;border:2px solid #dcd8fb;border-radius:22px;padding:14px;text-align:center}
+#card{width:min(520px,100%);min-height:220px;margin:16px auto 20px;display:grid;place-items:center;padding:16px;border-radius:40px;background:#fff;border:6px solid #e7e5f7;font:800 clamp(2.6rem,11vw,6rem) Sora,sans-serif;overflow-wrap:anywhere}
+#card.on{border-color:#ff1f3d;animation:shake .6s ease 2,blink .7s ease-in-out infinite}
+@keyframes shake{20%{transform:translateX(-16px) rotate(-3deg)}40%{transform:translateX(14px) rotate(3deg)}60%{transform:translateX(-9px) rotate(-2deg)}80%{transform:translateX(6px) rotate(1deg)}}
+@keyframes blink{0%,100%{box-shadow:0 0 8px #ff1f3d55;border-color:#ffb3bd}50%{box-shadow:0 0 50px 8px #ff1f3dcc;border-color:#ff1f3d}}
+#draw{background:var(--grad);border:0;color:#fff;font-size:1.3rem;padding:16px 50px}
+button:disabled{opacity:.45;cursor:default}
+#chips{margin-top:12px;gap:6px}
+#chips span{padding:5px 13px;border-radius:99px;background:#fff;border:1px solid #dcd8fb;font-weight:700}
+#chips span.done{background:#ffe3e7;border-color:#ffb3bd;color:#a3142b;text-decoration:line-through}
+body.big #pick{padding:14px 24px}
+body.big #pick h1{font-size:3rem}
+body.big .seg{margin:8px 0}
+body.big #card{min-height:200px;margin:10px auto 14px}
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+<button id="full">⛶ Vollbild</button>
+<main>
+<nav class="row" id="tabs">
+<button data-t="groups" aria-pressed="true">👥 Gruppen</button>
+<button data-t="pause" aria-pressed="false">☕ Pause</button>
+<button data-t="pick" aria-pressed="false">🎯 Wer ist dran?</button>
+</nav>
+<div id="groups">
+<h1>Gruppen-Mixer</h1>
+<p>Wer arbeitet heute mit wem?</p>
+
+<h2><label for="num">Wie viele Teilnehmende sind da?</label></h2>
+<div class="row">
+<button class="step" id="minus" aria-label="Weniger">−</button>
+<input id="num" type="number" min="2" max="60" value="10" inputmode="numeric">
+<button class="step" id="plus" aria-label="Mehr">+</button>
+</div>
+
+<h2>Wie groß soll jede Gruppe sein?</h2>
+<div class="row" id="sizes">
+<button data-s="2" aria-pressed="true">2 Personen</button>
+<button data-s="3" aria-pressed="false">3 Personen</button>
+<button data-s="4" aria-pressed="false">4 Personen</button>
+<button data-s="5" aria-pressed="false" class="extra" hidden>5 Personen</button>
+<button data-s="6" aria-pressed="false" class="extra" hidden>6 Personen</button>
+<button data-s="7" aria-pressed="false" class="extra" hidden>7 Personen</button>
+<button id="more" aria-expanded="false" aria-label="Mehr anzeigen" title="Mehr anzeigen">⋯</button>
+</div>
+
+<button id="go">Gruppen mischen</button>
+<div id="msg" role="alert"></div>
+<div id="out" aria-live="polite"></div>
+</div>
+<section id="pick" hidden>
+<h1>Wer ist dran?</h1>
+<div class="row seg" id="kind">
+<button data-v="num" aria-pressed="true">Nummern</button>
+<button data-v="name" aria-pressed="false">Namen</button>
+</div>
+<div class="row" id="numBox"><label for="count">Anzahl:</label><input id="count" type="number" min="2" max="60" value="12"></div>
+<textarea id="names" rows="4" aria-label="Namen" placeholder="Ein Name pro Zeile" hidden></textarea>
+<div class="row seg" id="rep">
+<button data-v="no" aria-pressed="true">Ohne Wiederholung</button>
+<button data-v="yes" aria-pressed="false">Mit Wiederholung</button>
+</div>
+<div id="card" aria-live="assertive">?</div>
+<div class="row">
+<button id="draw">🎯 Ziehen</button>
+<button id="new">↺ Neu starten</button>
+</div>
+<p id="info"></p>
+<div id="chips" class="row"></div>
+</section>
+<section id="pause" hidden>
+<h1>Pause</h1>
+<p id="state">Kurz durchatmen ☕</p>
+<div id="ring"><div id="time" role="timer">15:00</div></div>
+<div class="row">
+<button id="less">− 1 Min.</button>
+<button id="add">+ 1 Min.</button>
+</div>
+<div class="row" style="margin-top:14px">
+<button id="start">▶ Start</button>
+<button id="reset">↺ Zurücksetzen</button>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let size=2;
+function mix(){
+  const n=Number($('num').value);
+  $('out').innerHTML='';
+  $('msg').textContent='';
+  if(!Number.isInteger(n)||n<2||n>60){$('msg').textContent='Bitte eine Zahl von 2 bis 60 eingeben.';return}
+  const a=Array.from({length:n},(_,i)=>i+1);
+  for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const k=Math.max(1,size===2?Math.floor(n/2):Math.round(n/size));
+  const groups=Array.from({length:k},()=>[]);
+  a.forEach((x,i)=>groups[i%k].push(x));
+  groups.forEach((g,i)=>{
+    const d=document.createElement('div');
+    d.className='g';
+    d.style.setProperty('--c',`var(--c${i%6})`);
+    d.style.animationDelay=i*.07+'s';
+    d.innerHTML=`<h3>${size===2&&g.length===2?'Paar':'Gruppe'} ${i+1}</h3><div class="n">${g.map(x=>`<span>${x}</span>`).join('')}</div>`;
+    $('out').appendChild(d);
+  });
+  $('go').textContent='Neu mischen';
+}
+$('sizes').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='more'){
+    const open=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',open);
+    document.querySelectorAll('.extra').forEach(x=>x.hidden=!open&&x.getAttribute('aria-pressed')!=='true');
+    b.title=open?'Weniger anzeigen':'Mehr anzeigen';
+    b.setAttribute('aria-label',b.title);
+    return;
+  }
+  size=Number(b.dataset.s);
+  document.querySelectorAll('#sizes [data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if($('out').children.length)mix();
+};
+const step=d=>{$('num').value=Math.min(60,Math.max(2,(Number($('num').value)||0)+d))};
+$('minus').onclick=()=>step(-1);
+$('plus').onclick=()=>step(1);
+$('go').onclick=mix;
+let kind='num',repeat=false,used=new Set();
+function people(){
+  if(kind==='name')return $('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const n=Math.min(60,Math.max(0,Math.floor(Number($('count').value)||0)));
+  return Array.from({length:n},(_,i)=>String(i+1));
+}
+function paint(){
+  const all=people();
+  $('chips').textContent='';
+  all.forEach((x,i)=>{const s=document.createElement('span');s.textContent=x;if(used.has(i))s.className='done';$('chips').appendChild(s)});
+  const end=!repeat&&all.length>0&&used.size>=all.length;
+  $('draw').disabled=all.length<2||end;
+  $('info').textContent=all.length<2?'Bitte mindestens 2 eintragen.':repeat?'Alle können mehrmals drankommen.':end?'Alle waren dran! Bitte neu starten.':'Noch '+(all.length-used.size)+' von '+all.length;
+}
+function restart(){used.clear();$('card').textContent='?';$('card').className='';paint()}
+$('draw').onclick=()=>{
+  const all=people(),pool=all.map((_,i)=>i).filter(i=>repeat||!used.has(i));
+  if(!pool.length)return;
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  if(!repeat)used.add(i);
+  const c=$('card');c.className='';void c.offsetWidth;c.textContent=all[i];c.className='on';
+  paint();
+};
+$('new').onclick=restart;
+$('count').oninput=restart;
+$('names').oninput=()=>{try{localStorage.setItem('names',$('names').value)}catch(e){}restart()};
+try{$('names').value=localStorage.getItem('names')||''}catch(e){}
+function choose(id,fn){
+  $(id).onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    [...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+    fn(b.dataset.v);restart();
+  };
+}
+choose('kind',v=>{kind=v;$('names').hidden=v!=='name';$('numBox').hidden=v!=='num'});
+choose('rep',v=>{repeat=v==='yes'});
+paint();
+let total=900,left=900,end=0,tick=null,ring=null,ctx=null;
+function show(){
+  $('time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('ring').style.setProperty('--p',total?left/total:0);
+}
+function chime(){
+  if(!ctx)return;
+  [523,659,784,1047].forEach((f,i)=>{
+    const t=ctx.currentTime+i*.45,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.001,t);
+    g.gain.exponentialRampToValueAtTime(.35,t+.04);
+    g.gain.exponentialRampToValueAtTime(.001,t+1.8);
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.9);
+  });
+}
+function halt(label){
+  clearInterval(tick);clearInterval(ring);tick=ring=null;
+  $('start').textContent=label||'▶ Start';
+}
+function run(){
+  left=Math.max(0,Math.ceil((end-Date.now())/1000));show();
+  if(left)return;
+  halt('🔕 Ton aus');
+  $('state').textContent='Die Pause ist vorbei. Weiter geht’s!';
+  chime();
+  ring=setTimeout(()=>{chime();ring=setTimeout(()=>halt(),3500)},4000);
+}
+$('start').onclick=()=>{
+  if(ring){halt();return}
+  if(tick){halt('▶ Weiter');return}
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}
+  if(!left)left=total=total||900;
+  $('state').textContent='Kurz durchatmen ☕';
+  end=Date.now()+left*1000;
+  tick=setInterval(run,250);
+  $('start').textContent='⏸ Anhalten';show();
+};
+function adjust(s){
+  if(ring)halt();
+  left=Math.min(7200,Math.max(60,left+s));
+  total=tick?Math.max(total,left):left;
+  if(tick)end=Date.now()+left*1000;
+  $('state').textContent='Kurz durchatmen ☕';show();
+}
+$('add').onclick=()=>adjust(60);
+$('less').onclick=()=>adjust(-60);
+$('reset').onclick=()=>{halt();left=total=900;$('state').textContent='Kurz durchatmen ☕';show()};
+$('tabs').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('groups').hidden=b.dataset.t!=='groups';
+  $('pause').hidden=b.dataset.t!=='pause';
+  $('pick').hidden=b.dataset.t!=='pick';
+  document.body.classList.toggle('brk',b.dataset.t==='pause');
+};
+function fit(){
+  if(!document.body.classList.contains('big'))return;
+  const m=document.querySelector('main');
+  m.style.setProperty('--fit',Math.min((innerWidth-24)/m.offsetWidth,(innerHeight-100)/m.offsetHeight));
+}
+addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(document.querySelector('main'));
+function big(on){
+  document.body.classList.toggle('big',on);
+  scrollTo(0,0);fit();
+  $('full').textContent=on?'✕ Verkleinern':'⛶ Vollbild';
+}
+$('full').onclick=()=>{
+  const on=!document.body.classList.contains('big');
+  big(on);
+  const el=document.documentElement;
+  try{
+    if(on&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+    else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  }catch(e){}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)big(false)});
+$('num').onkeydown=e=>{if(e.key==='Enter')mix()};
+</script>
+</body>
+</html>
